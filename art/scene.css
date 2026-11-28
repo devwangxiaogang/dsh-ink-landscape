@@ -10,6 +10,7 @@
  */
 
 html[data-ink-skin="clear-light"] {
+  --ink-shade: #2f424d;
   --ink-sun-o: 1;
   --ink-far: #7d95a8;
   --ink-mid: #2f424d;
@@ -30,6 +31,7 @@ html[data-ink-skin="clear-light"] {
   --ink-wash-near-2: 0.62;
 }
 html[data-ink-skin="clear-dark"] {
+  --ink-shade: #8fa4b4;
   --ink-sun-o: 1;
   --ink-far: #2b3d4c;
   --ink-mid: #16222b;
@@ -52,6 +54,7 @@ html[data-ink-skin="clear-dark"] {
 
 /* 阴云：天光转灰，远山褪成一片，云带压厚，日轮只剩一团淡白。 */
 html[data-ink-skin="cloud-light"] {
+  --ink-shade: #394b57;
   --ink-sun-o: 0.32;
   --ink-far: #7f93a3;
   --ink-mid: #394b57;
@@ -84,6 +87,7 @@ html[data-ink-skin="cloud-light"] {
   --ink-hush-5: 0.8;
 }
 html[data-ink-skin="cloud-dark"] {
+  --ink-shade: #93a8b8;
   --ink-sun-o: 0.32;
   --ink-far: #26353f;
   --ink-mid: #131d24;
@@ -118,6 +122,7 @@ html[data-ink-skin="cloud-dark"] {
 
 /* 雨：墨色更湿更沉，水面反光压暗，云带几乎封住天际。 */
 html[data-ink-skin="wet-light"] {
+  --ink-shade: #2b3e4a;
   --ink-sun-o: 0.06;
   --ink-far: #6b8395;
   --ink-mid: #2b3e4a;
@@ -150,6 +155,7 @@ html[data-ink-skin="wet-light"] {
   --ink-hush-5: 0.86;
 }
 html[data-ink-skin="wet-dark"] {
+  --ink-shade: #8ba0b0;
   --ink-sun-o: 0.06;
   --ink-far: #263944;
   --ink-mid: #101c25;
@@ -184,6 +190,7 @@ html[data-ink-skin="wet-dark"] {
 
 /* 雪：天光泛白、纸色发冷，雾带最亮（雪把地气烘成一片白光）。 */
 html[data-ink-skin="snow-light"] {
+  --ink-shade: #485a68;
   --ink-sun-o: 0.1;
   --ink-far: #8ea4b5;
   --ink-mid: #485a68;
@@ -216,6 +223,7 @@ html[data-ink-skin="snow-light"] {
   --ink-hush-5: 0.9;
 }
 html[data-ink-skin="snow-dark"] {
+  --ink-shade: #9db1c0;
   --ink-sun-o: 0.1;
   --ink-far: #2e414d;
   --ink-mid: #182730;

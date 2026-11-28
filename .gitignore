@@ -16,3 +16,6 @@ refs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 地形瓦片缓存（tools/terrain-*.mjs 用，可随时删）
+.terrain-cache/

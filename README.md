@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 [![Assets: CC BY 4.0](https://img.shields.io/badge/assets-CC%20BY%204.0-blue.svg)](NOTICE.md)
 [![Platform: DSH web](https://img.shields.io/badge/platform-DSH%20web-4a7f6b.svg)](#兼容性)
-[![Version](https://img.shields.io/badge/version-0.3.1-a8362a.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.3.2-a8362a.svg)](package.json)
 
 ![山水 · 浅色（宣纸晨岚）](docs/hero-light.webp)
 
@@ -78,7 +78,7 @@ DSH 的 profile 由 loader 管理，`dsh plugin add` 在 `desktop` profile 上�
 
 ```bash
 cd "$DSH_HOME/profiles/desktop"          # Windows 默认 %USERPROFILE%\AppData\Roaming\dsh 之外，看你的安装
-pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.3.1"
+pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.3.2"
 ```
 
 然后编辑同一个 `package.json`，在 `dsh.profile.bundles` 末尾加一行（**这一步不能少**，
@@ -93,7 +93,7 @@ loader 只会挂载列在这个数组里的包）：
 `profiles/web`（`dsh web` 用的那一份）同理，把目录换成 `profiles/web` 即可 —— 两个 profile 各有一份
 依赖，想让两边都换皮肤就都装一次。
 
-升级：把 `#v0.3.1` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
+升级：把 `#v0.3.2` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
 只改 `lib/client.js` 这类运行时文件不必重启（宿主每次请求都读盘）；换 tag、改 `package.json` 才需要。
 
 ### 方式 B：克隆到本地再 link（改代码时用）
@@ -222,6 +222,26 @@ node tools/bake-photo.mjs all   # art/galaxy-photo.html → lib/assets/galaxy-{l
 
 调色板在 `art/scene.css`，一天象一块（`html[data-ink-skin="wet-dark"]` …）；`--ink-sun-o` 决定日/月盘的可见度，`--ink-cloud-wisp/h1..h3/n1..n3`、`--ink-hush-1..5` 控制云丝与雪意 —— 这些在烘焙时就被算进像素。
 
+### 石分三面：阴阳向背是算出来的，不是画的
+
+山体的轮廓是手绘的（画意、留白、气口都在那里），但**哪一侧该暗**取决于真实坡向，手绘给不出来。
+
+`tools/terrain-lit.mjs` 从 AWS Open Data 的 Terrarium 高程瓦片（公有领域、免 key）算沿山脊的东西向梯度：
+
+```bash
+node tools/terrain-lit.mjs --layer mid --preset taihang
+# → 96 个采样的「明度权重」：1 = 向阳（留白），0 = 背阴（积墨）
+```
+
+实测太行 36.75N 113.2E 这一段：**12 段里 11 段背阴**（山体朝东、背对西来光）。这不是噪声而是地形事实 —— 那段是太行东麓的迎风陡坡。
+
+于是画稿里不是「随机撒点」，而是沿山脊叠一层**向下渐隐的墨**（`ink-gShade` / `ink-gShadeNear`），由 `clip-path` 限制在山体内。这就是水墨的「积墨」——山脊处一遍遍加深，山脚化进雾里，而不是一次填满平涂。
+
+结果：轮廓一行未动，山的体积感来自真实坡向。近山用更浓的一档（`--ink-shade` 0.42 → 0.07），中景收一半（0.17 → 0.025），维持「近浓远淡」。
+
+> 顺便记录一条**走不通的路**：试过直接用 DEM 天际线替换手绘轮廓（同一套模板 + 占位符，做了三层取景、坡向皴法 7116 笔、山体着色），A/B 对比后放弃 —— 真实地平线在 1600:900 的画幅里偏平（那段是台地不是山水），而皴法笔触密度一高像刮痕、一低像浮萍。结论是：**真实数据该用来决定「明暗」，不该用来决定「轮廓」**。
+
+
 ### 动效怎么做到不卡
 
 全部只动 `transform` / `opacity`（合成器线程），零 `filter`、零 canvas、零 `requestAnimationFrame`：
@@ -310,6 +330,8 @@ node tools/serve.mjs 54777
 | --- | --- |
 | `tools/profile-link.mjs` | 接入 / 卸载 / 查看 profile 安装状态（写 package.json、bundles、junction，自动备份） |
 | `tools/bake-art.mjs` | 烘焙山水底图与星尘瓦片：`moods`（8 张天象）/ `tiles` / `all` |
+| `tools/terrain-ridge.mjs` | 从 Terrarium 高程瓦片提取真实山脊（`probe` 看起伏、`ridge` 出路径），用于取景比对 |
+| `tools/terrain-lit.mjs` | 由 DEM 坡向算山体阴阳向背，驱动画稿里的「石分三面」积墨 |
 | `tools/bake-photo.mjs` | 烘焙银河底图：把 ESO 照片按 `art/galaxy-photo.html` 的裁切调色渲染成 WebP |
 | `tools/shot.mjs` | CDP 无头截图：`node tools/shot.mjs <url> <out.png> [waitMs] [w] [h] [light\|dark]` |
 | `tools/shot-skin.mjs` | 给真实 shell 预置皮肤后截图 |
@@ -337,6 +359,14 @@ node tools/serve.mjs 54777
 * 令牌名与 `data-*` 钩子取自当前版本的外壳；DSH 改版后若某处漏色，用 `tools/probe-overlay.mjs` 一跑就能定位。
 
 ## 十二、更新日志
+
+**0.3.2** · 石分三面
+
+* 山体加一层沿山脊向下渐隐的积墨（`ink-gShade` / `ink-gShadeNear`），轮廓未动、只加墨，山的体积感来自真实坡向。
+* 新增 `tools/terrain-lit.mjs`：从 DEM 算东西向梯度 → 明度权重。实测太行取景 11/12 段背阴，据此定墨层的浓度档位（近浓远淡）。
+* 新增 `tools/terrain-ridge.mjs`：高程瓦片取脊线 + 峰谷度量，用于给画稿挑选真实山体参照。
+* 浏览器端零改动：`lib/client.js` 与 0.3.1 完全一致；8 张底图总体积 293 KB（原 296 KB）。
+* 记录一条走不通的路：直接用 DEM 天际线替换手绘轮廓会更平，理由见「石分三面」一节末尾。
 
 **0.3.1** · 文档与设置行
 
