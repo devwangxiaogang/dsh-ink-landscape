@@ -303,6 +303,8 @@
   // ?weather=clear|cloud|wet|snow 钉一档天象（截图与回归用），live = 回到真实天气。
   const forced = params.get('weather')
   if (forced && mod.__art.setMood) mod.__art.setMood(forced === 'live' ? null : forced)
+  // ?view=xishan|taihang|fuchun 切取景（三套是同一张画的三种看法）
+  if (params.get('view')) skin.setView(params.get('view'))
 
   /* ---------------- paint the mock chrome from plugin state ---------------- */
   const COPY = {

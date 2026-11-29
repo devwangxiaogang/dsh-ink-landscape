@@ -21,6 +21,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { buildGalaxyBase, buildStarTile } from '../art/galaxy-gen.mjs'
+import { shapeScene } from './view-render.mjs'
+import { VIEWS, VIEW_ORDER } from '../art/views.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
@@ -229,13 +231,21 @@ async function bake({
   }
 }
 
-async function ink(scheme) {
+/**
+ * 烘一张底图。
+ *
+ * @param scheme - 天象×色调，如 'wet-dark'
+ * @param view - 取景方案键（xishan / taihang / fuchun）
+ */
+async function ink(scheme, view = 'xishan') {
   const extra = `.grain { position: fixed; inset: 0; background-image: url("data:image/svg+xml,${encodeURIComponent(GRAIN)}"); background-size: 240px 240px; ${GRAIN_CSS[scheme]} }`
+  // 取景：换 viewBox、藏舟藏日、按方案缩放雾与墨 —— 不动手绘几何。
+  const svg = shapeScene(read('art/scene.svg'), VIEWS[view])
   await bake({
-    svgPath: 'art/scene.svg',
+    svg,
     cssPath: 'art/scene.css',
     scheme,
-    out: `scene-${scheme}.webp`,
+    out: `scene-${view}-${scheme}.webp`,
     width: WIDTH,
     height: HEIGHT,
     extraCss: extra,
@@ -261,11 +271,33 @@ async function tile(kind) {
 
 const STAR_TILES = ["far", "near", "twinkle"]
 
-const jobs =
-  arg === "all" ? [...MOODS, ...STAR_TILES] : arg === "moods" ? MOODS : arg === "tiles" ? STAR_TILES : [arg]
-
-for (const job of jobs) {
-  if (MOODS.includes(job)) await ink(job)
-  else if (STAR_TILES.includes(job)) await tile(job)
-  else throw new Error(`unknown target: ${job}（银河底图请用 node tools/bake-photo.mjs）`)
+/**
+ * 任务展开。
+ *
+ *   views             三套取景 × 8 天象 = 24 张（全量）
+ *   moods             只烘默认取景 xishan 的 8 张
+ *   taihang|fuchun|xishan   单套 8 张
+ *   taihang:wet-dark  单张
+ */
+function expand(target) {
+  if (target === 'all') return { moods: MOODS.map((m) => ['xishan', m]), tiles: STAR_TILES }
+  if (target === 'views') {
+    const list = []
+    for (const v of VIEW_ORDER) for (const m of MOODS) list.push([v, m])
+    return { moods: list, tiles: [] }
+  }
+  if (target === 'moods') return { moods: MOODS.map((m) => ['xishan', m]), tiles: [] }
+  if (target === 'tiles') return { moods: [], tiles: STAR_TILES }
+  if (VIEW_ORDER.includes(target)) return { moods: MOODS.map((m) => [target, m]), tiles: [] }
+  if (target.includes(':')) {
+    const [v, m] = target.split(':')
+    if (!VIEW_ORDER.includes(v)) throw new Error(`unknown view: ${v}`)
+    if (!MOODS.includes(m)) throw new Error(`unknown mood: ${m}`)
+    return { moods: [[v, m]], tiles: [] }
+  }
+  throw new Error(`unknown target: ${target}（银河底图请用 node tools/bake-photo.mjs）`)
 }
+
+const plan = expand(arg)
+for (const [view, mood] of plan.moods) await ink(mood, view)
+for (const t of plan.tiles) await tile(t)

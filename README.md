@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 [![Assets: CC BY 4.0](https://img.shields.io/badge/assets-CC%20BY%204.0-blue.svg)](NOTICE.md)
 [![Platform: DSH web](https://img.shields.io/badge/platform-DSH%20web-4a7f6b.svg)](#兼容性)
-[![Version](https://img.shields.io/badge/version-0.3.3-a8362a.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.4.0-a8362a.svg)](package.json)
 
 ![山水 · 浅色（宣纸晨岚）](docs/hero-light.webp)
 
@@ -32,6 +32,7 @@ DSH 的界面完全由一套 `--dsw-*` 设计令牌驱动。这个插件不去�
 | 画面 | 手写 SVG 三远法构图 → 烘焙位图 | ESO/S. Brunier 全景照片裁切调色 |
 | 标注 | 竖排题字 + 收藏印 | 太阳系 / 地球（放大镜） |
 | 天气 | **跟着当地实时天气换天象**（晴 / 阴 / 雨 / 雪），雨雪有下落动画 | 不参与 |
+| 取景 | **三套可切**：溪山书斋 / 太行绝壁 / 富春烟岚 | 不参与 |
 
 | 山水 · 浅色（晴） | 山水 · 深色（晴） |
 | --- | --- |
@@ -78,7 +79,7 @@ DSH 的 profile 由 loader 管理，`dsh plugin add` 在 `desktop` profile 上�
 
 ```bash
 cd "$DSH_HOME/profiles/desktop"          # Windows 默认 %USERPROFILE%\AppData\Roaming\dsh 之外，看你的安装
-pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.3.3"
+pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.4.0"
 ```
 
 然后编辑同一个 `package.json`，在 `dsh.profile.bundles` 末尾加一行（**这一步不能少**，
@@ -93,7 +94,7 @@ loader 只会挂载列在这个数组里的包）：
 `profiles/web`（`dsh web` 用的那一份）同理，把目录换成 `profiles/web` 即可 —— 两个 profile 各有一份
 依赖，想让两边都换皮肤就都装一次。
 
-升级：把 `#v0.3.3` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
+升级：把 `#v0.4.0` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
 只改 `lib/client.js` 这类运行时文件不必重启（宿主每次请求都读盘）；换 tag、改 `package.json` 才需要。
 
 ### 方式 B：克隆到本地再 link（改代码时用）
@@ -212,6 +213,7 @@ shell 把 `--dsw-alias-bg-base` 画在**四层**全屏元素上（`body` → fra
 山水画稿里有 24 处 SVG 滤镜（三条 `feTurbulence` + `feDisplacementMap` 铺满整幅山脊、11 个雾形模糊），每次加载都要在主线程重算、是首屏卡顿的主因。发布形态改成「绘图期烘焙、运行期只解码」：
 
 ```bash
+node tools/bake-art.mjs views   # 三套取景 × 8 天象 = 24 张
 node tools/bake-art.mjs moods   # art/scene.svg → lib/assets/scene-{clear,cloud,wet,snow}-{light,dark}.webp（8 张）
 node tools/bake-art.mjs tiles   # 三张星尘瓦片
 node tools/bake-art.mjs all     # 上面全部
@@ -312,7 +314,7 @@ dsh-ink-landscape/
 │  ├─ index.js             # 宿主半：空 apply（让 loader 认这个包）
 │  ├─ client.js            # 客户端半：唯一需要维护的脚本（手写 lazy-CJS bundle）
 │  └─ assets/              # 烘焙好的位图（山水 8 张 · 天象×明暗 / 银河 2 张 / 星尘 3 张）
-├─ art/                    # 画稿工作区：scene.svg、galaxy-photo.html、galaxy-gen.mjs、调色板
+├─ art/                    # 画稿工作区：scene.svg、views.mjs（三套取景）、galaxy-*、调色板
 ├─ preview/                # 离线预览页（伪造 shell + 真实令牌，可脱离 DSH 调画面）
 └─ tools/                  # 烘焙、截图、性能探针、profile 接入
 ```
@@ -331,6 +333,7 @@ node tools/serve.mjs 54777
 | `tools/profile-link.mjs` | 接入 / 卸载 / 查看 profile 安装状态（写 package.json、bundles、junction，自动备份） |
 | `tools/bake-art.mjs` | 烘焙山水底图与星尘瓦片：`moods`（8 张天象）/ `tiles` / `all` |
 | `tools/terrain-ridge.mjs` | 从 Terrarium 高程瓦片提取真实山脊（`probe` 看起伏、`ridge` 出路径），用于取景比对 |
+| `tools/view-render.mjs` | 把 scene.svg 按取景方案变换（viewBox / 藏舟日 / 雾墨系数），不动手绘几何 |
 | `tools/terrain-lit.mjs` | 由 DEM 坡向算山体阴阳向背，驱动画稿里的「石分三面」积墨 |
 | `tools/bake-photo.mjs` | 烘焙银河底图：把 ESO 照片按 `art/galaxy-photo.html` 的裁切调色渲染成 WebP |
 | `tools/shot.mjs` | CDP 无头截图：`node tools/shot.mjs <url> <out.png> [waitMs] [w] [h] [light\|dark]` |
@@ -359,6 +362,13 @@ node tools/serve.mjs 54777
 * 令牌名与 `data-*` 钩子取自当前版本的外壳；DSH 改版后若某处漏色，用 `tools/probe-overlay.mjs` 一跑就能定位。
 
 ## 十二、更新日志
+
+**0.4.0** · 三套山水取景
+
+* 山水从一套变成三套，设置 → 通用里切换：**溪山书斋**（平远，全幅，有舟有日）／**太行绝壁**（高远，推近 1.55×，无舟无日，雾薄墨重）／**富春烟岚**（深远，拉远 0.92×，雾浓，远山淡成一抹）。
+* 三套是**同一张手绘骨头的三种看法**：取景框（viewBox）、雾厚薄、舟日有无、墨浓淡。不动一条手绘曲线 —— 试过两次用真实 DEM 天际线替换轮廓，都比手绘差（横纵比天然过扁，主峰只有单点）。
+* 底图从 8 张变 24 张（3 取景 × 4 天象 × 2 色调，24.7–52.2 KB），但**首屏仍只下载当前那一张**。
+* 换取景走与换天象相同的交叉淡入，不闪白。
 
 **0.3.3** · 缓存
 
