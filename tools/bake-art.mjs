@@ -28,8 +28,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
 const arg = process.argv[2] ?? 'galaxy'
 
-const WIDTH = 3200
-const HEIGHT = 1800
+const WIDTH = 2560
+const HEIGHT = 1440
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 

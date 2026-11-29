@@ -255,3 +255,188 @@ html[data-ink-skin="snow-dark"] {
   --ink-hush-4: 0.44;
   --ink-hush-5: 0.9;
 }
+
+/* ------------------------------------------------------------------ *
+ * 《溪山清晓》调色（0.5.0）
+ *
+ * 这张画用绢本淡设色：绢底暖、远山花青、近石焦墨、苔点赭绿。
+ * 放在文件末尾整块覆盖，不改上面八块的历史值，银河皮肤与旧版底图仍读它们。
+ * ------------------------------------------------------------------ */
+html[data-ink-skin="clear-light"] {
+  --ink-shade: #3a4a48;
+  --ink-sun-o: 1;
+  --ink-far: #5f7484;
+  --ink-mid: #384a4d;
+  --ink-near: #1c2422;
+  --ink-water: #b7ad99;
+  --ink-branch: #3b332a;
+  --ink-mist: #f6efdd;
+  --ink-hush: #f6efdd;
+  --ink-sun: #f0d6a2;
+  --ink-sky-top: #f8f2e2;
+  --ink-sky-mid: #f2e9d5;
+  --ink-sky-low: #e8dcc2;
+  --ink-wash-far-1: 0.55;
+  --ink-wash-far-2: 0.32;
+  --ink-wash-mid-1: 0.78;
+  --ink-wash-mid-2: 0.5;
+  --ink-wash-near-1: 0.95;
+  --ink-wash-near-2: 0.62;
+  --ink-line: #1f2a26;
+  --ink-silk: #efe5cd;
+  --ink-silk-2: #dfd2b4;
+  --ink-ochre: #a9744f;
+  --ink-indigo: #33505f;
+  --ink-moss: #5a6d4c;
+  --ink-snow: #f8f5e8;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="cloud-light"] {
+  --ink-shade: #3d4a4b;
+  --ink-sun-o: 0.3;
+  --ink-far: #6b7d88;
+  --ink-mid: #3d4a4b;
+  --ink-near: #212723;
+  --ink-water: #b3aa99;
+  --ink-mist: #f2ecda;
+  --ink-sun: #ece0c0;
+  --ink-sky-top: #f4efe0;
+  --ink-sky-mid: #ede6d3;
+  --ink-sky-low: #e3d9c3;
+  --ink-line: #29322e;
+  --ink-silk: #ece3cc;
+  --ink-silk-2: #dcd0b6;
+  --ink-ochre: #9a7052;
+  --ink-indigo: #3a5260;
+  --ink-moss: #5c6b4d;
+  --ink-snow: #f8f5e8;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="wet-light"] {
+  --ink-shade: #333f41;
+  --ink-sun-o: 0.06;
+  --ink-far: #596a74;
+  --ink-mid: #333f41;
+  --ink-near: #191f1d;
+  --ink-water: #a9a596;
+  --ink-mist: #ebe6d6;
+  --ink-sun: #e3d6ba;
+  --ink-sky-top: #ece7d8;
+  --ink-sky-mid: #e4dfd0;
+  --ink-sky-low: #d9d3c3;
+  --ink-line: #1d2623;
+  --ink-silk: #e8e0cd;
+  --ink-silk-2: #d8cdb7;
+  --ink-ochre: #94684c;
+  --ink-indigo: #2f4956;
+  --ink-moss: #55624a;
+  --ink-snow: #f8f5e8;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="snow-light"] {
+  --ink-shade: #3f4b4d;
+  --ink-sun-o: 0.25;
+  --ink-far: #6d7f8a;
+  --ink-mid: #3f4b4d;
+  --ink-near: #232a27;
+  --ink-water: #b9b4a4;
+  --ink-mist: #f7f3e8;
+  --ink-sun: #f0e6cc;
+  --ink-sky-top: #f6f1e4;
+  --ink-sky-mid: #eee8da;
+  --ink-sky-low: #e4dccb;
+  --ink-line: #35403d;
+  --ink-silk: #f0ece0;
+  --ink-silk-2: #e2dbcb;
+  --ink-ochre: #9a7a63;
+  --ink-indigo: #4a5f6b;
+  --ink-moss: #657154;
+  --ink-snow: #faf8ee;
+  --ink-snow-o: 1;
+}
+html[data-ink-skin="clear-dark"] {
+  --ink-shade: #7d8c86;
+  --ink-sun-o: 1;
+  --ink-far: #3a4e59;
+  --ink-mid: #1e2a2c;
+  --ink-near: #0a0f0d;
+  --ink-water: #20272a;
+  --ink-branch: #c3c6b4;
+  --ink-mist: #2b3733;
+  --ink-hush: #0b1210;
+  --ink-sun: #efe6cc;
+  --ink-sky-top: #101714;
+  --ink-sky-mid: #141c18;
+  --ink-sky-low: #293733;
+  --ink-line: #8b9a9c;
+  --ink-silk: #101411;
+  --ink-silk-2: #1a211c;
+  --ink-ochre: #8a6a4f;
+  --ink-indigo: #3d5a66;
+  --ink-moss: #4c5b45;
+  --ink-snow: #e9e7dc;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="cloud-dark"] {
+  --ink-shade: #748079;
+  --ink-sun-o: 0.3;
+  --ink-far: #33454f;
+  --ink-mid: #1b2628;
+  --ink-near: #090d0b;
+  --ink-water: #1d2426;
+  --ink-mist: #28332f;
+  --ink-sun: #e6ddc4;
+  --ink-sky-top: #0f1512;
+  --ink-sky-mid: #131a16;
+  --ink-sky-low: #253029;
+  --ink-line: #849396;
+  --ink-silk: #111612;
+  --ink-silk-2: #1b231d;
+  --ink-ochre: #7d6149;
+  --ink-indigo: #354e5b;
+  --ink-moss: #47543f;
+  --ink-snow: #e9e7dc;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="wet-dark"] {
+  --ink-shade: #6a756f;
+  --ink-sun-o: 0.04;
+  --ink-far: #2c3d47;
+  --ink-mid: #182122;
+  --ink-near: #080b0a;
+  --ink-water: #1a2023;
+  --ink-mist: #242e2b;
+  --ink-sun: #d9d0b8;
+  --ink-sky-top: #0d1210;
+  --ink-sky-mid: #111713;
+  --ink-sky-low: #1f2825;
+  --ink-line: #78888b;
+  --ink-silk: #0e1310;
+  --ink-silk-2: #171e19;
+  --ink-ochre: #715544;
+  --ink-indigo: #2a414d;
+  --ink-moss: #3d4a3a;
+  --ink-snow: #e9e7dc;
+  --ink-snow-o: 0;
+}
+html[data-ink-skin="snow-dark"] {
+  --ink-shade: #86938c;
+  --ink-sun-o: 0.2;
+  --ink-far: #3f525c;
+  --ink-mid: #202c2e;
+  --ink-near: #0b100e;
+  --ink-water: #242b2c;
+  --ink-mist: #303b37;
+  --ink-sun: #efe8d2;
+  --ink-sky-top: #121816;
+  --ink-sky-mid: #161e1a;
+  --ink-sky-low: #2c3a35;
+  --ink-line: #93a1a1;
+  --ink-silk: #121713;
+  --ink-silk-2: #1d2520;
+  --ink-ochre: #8a705c;
+  --ink-indigo: #405a66;
+  --ink-moss: #4f5e49;
+  --ink-snow: #eceade;
+  --ink-snow-o: 1;
+}

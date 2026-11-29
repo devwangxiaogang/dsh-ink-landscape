@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 [![Assets: CC BY 4.0](https://img.shields.io/badge/assets-CC%20BY%204.0-blue.svg)](NOTICE.md)
 [![Platform: DSH web](https://img.shields.io/badge/platform-DSH%20web-4a7f6b.svg)](#兼容性)
-[![Version](https://img.shields.io/badge/version-0.4.1-a8362a.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.5.0-a8362a.svg)](package.json)
 
 ![山水 · 浅色（宣纸晨岚）](docs/hero-light.webp)
 
@@ -24,25 +24,25 @@ DSH 的界面完全由一套 `--dsw-*` 设计令牌驱动。这个插件不去�
 
 ## 二、两套皮肤
 
-| | 山水 · 溪山书斋 | 银河 · 星河渡 |
+| | 山水 · 溪山清晓 | 银河 · 星河渡 |
 | --- | --- | --- |
-| 浅色 | 宣纸晨岚（远山烟岚 + 朱砂印章） | 暮色深空 |
-| 深色 | 夜山浓墨（月下一叶乌篷船） | 子夜银河（真实暗尘丝缕） |
+| 浅色 | 宣纸晨岚（绢本淡设色 + 朱砂引首） | 暮色深空 |
+| 深色 | 夜山浓墨（月下松崖一叶乌篷） | 子夜银河（真实暗尘丝缕） |
 | 字体 | 正文宋体、标题楷体 | 无衬线深空风 |
-| 画面 | 手写 SVG 三远法构图 → 烘焙位图 | ESO/S. Brunier 全景照片裁切调色 |
+| 画面 | 生成式 SVG（宋画构图）→ 烘焙位图 2560×1440 | ESO/S. Brunier 全景照片裁切调色 |
 | 标注 | 竖排题字 + 收藏印 | 太阳系 / 地球（放大镜） |
 | 天气 | **跟着当地实时天气换天象**（晴 / 阴 / 雨 / 雪），雨雪有下落动画 | 不参与 |
-| 取景 | **三套可切**：溪山书斋 / 太行绝壁 / 富春烟岚 | 不参与 |
+| 取景 | **三套可切**：溪山清晓 / 万壑松风 / 潇湘烟岚 | 不参与 |
 
-三套取景，设置 → 通用 里切换（同一套手绘骨头的三种看法）：
+三套取景，设置 → 通用 里切换（同一张画的三种看法）：
 
-| 溪山书斋 · 平远 | 太行绝壁 · 高远 |
+| 溪山清晓 · 平远 | 万壑松风 · 高远 |
 | --- | --- |
-| ![溪山书斋](docs/preview-light.webp) | ![太行绝壁](docs/view-taihang.webp) |
+| ![溪山清晓](docs/preview-light.webp) | ![万壑松风](docs/view-taihang.webp) |
 
-| 富春烟岚 · 深远 |
+| 潇湘烟岚 · 深远 |
 | --- |
-| ![富春烟岚](docs/view-fuchun.webp) |
+| ![潇湘烟岚](docs/view-fuchun.webp) |
 
 | 山水 · 浅色（晴） | 山水 · 深色（晴） |
 | --- | --- |
@@ -89,7 +89,7 @@ DSH 的 profile 由 loader 管理，`dsh plugin add` 在 `desktop` profile 上�
 
 ```bash
 cd "$DSH_HOME/profiles/desktop"          # Windows 默认 %USERPROFILE%\AppData\Roaming\dsh 之外，看你的安装
-pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.4.1"
+pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.5.0"
 ```
 
 然后编辑同一个 `package.json`，在 `dsh.profile.bundles` 末尾加一行（**这一步不能少**，
@@ -104,7 +104,7 @@ loader 只会挂载列在这个数组里的包）：
 `profiles/web`（`dsh web` 用的那一份）同理，把目录换成 `profiles/web` 即可 —— 两个 profile 各有一份
 依赖，想让两边都换皮肤就都装一次。
 
-升级：把 `#v0.4.1` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
+升级：把 `#v0.5.0` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
 只改 `lib/client.js` 这类运行时文件不必重启（宿主每次请求都读盘）；换 tag、改 `package.json` 才需要。
 
 ### 方式 B：克隆到本地再 link（改代码时用）
@@ -372,6 +372,16 @@ node tools/serve.mjs 54777
 * 令牌名与 `data-*` 钩子取自当前版本的外壳；DSH 改版后若某处漏色，用 `tools/probe-overlay.mjs` 一跑就能定位。
 
 ## 十二、更新日志
+
+**0.5.0** · 《溪山清晓》
+
+* 换的不是配色，是画：整幅重制为**绢本淡设色**的宋画式构图 —— 绢底、骨线、皴法（近崖斧劈、中景披麻、远山米点）、苔点、松针、界画水亭、飞瀑、乌篷、飞鸟、芦苇、收藏印。画面仍是“一张图”，但笔触与层次是新的。
+* 生成式流程：`art/song/spec.mjs`（构图/物件/种子）→ `tools/gen-song-scene.mjs` → `art/scene.svg`（可重跑、确定性）→ `tools/bake-art.mjs` 烘焙 24 张 WebP（2560×1440，单张 62–140 KB）。
+* 三套取景更名并重取景：**溪山清晓**（平远，全幅）／**万壑松风**（高远，推近右崖松亭）／**潇湘烟岚**（深远，拉远、雾更浓）。
+* 题跋升级：正文“溪山清曉　煙嵐出沒”，加引首章“清曉”、名章“溪山”、纪年“丙午冬月”。
+* 设置行的“皮肤主题”仍是三档（原皮肤 / 山水 / 银河）+ 三取景 + 动效开关；注册顺序提到最前（order 5），避免行落在列表底部看不见。
+* 底图命名不变：`scene-<view>-<mood>-<tone>.webp`，`ART_VERSION` 0.5.0 随版本递增，旧缓存按新 URL 失效。
+* 文档配图仍为 0.4.x 截图，下一版补拍。
 
 **0.4.1** · 设置行修复
 
