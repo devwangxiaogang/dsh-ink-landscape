@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 [![Assets: CC BY 4.0](https://img.shields.io/badge/assets-CC%20BY%204.0-blue.svg)](NOTICE.md)
 [![Platform: DSH web](https://img.shields.io/badge/platform-DSH%20web-4a7f6b.svg)](#兼容性)
-[![Version](https://img.shields.io/badge/version-0.3.2-a8362a.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.3.3-a8362a.svg)](package.json)
 
 ![山水 · 浅色（宣纸晨岚）](docs/hero-light.webp)
 
@@ -78,7 +78,7 @@ DSH 的 profile 由 loader 管理，`dsh plugin add` 在 `desktop` profile 上�
 
 ```bash
 cd "$DSH_HOME/profiles/desktop"          # Windows 默认 %USERPROFILE%\AppData\Roaming\dsh 之外，看你的安装
-pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.3.2"
+pnpm add "github:devwangxiaogang/dsh-ink-landscape#v0.3.3"
 ```
 
 然后编辑同一个 `package.json`，在 `dsh.profile.bundles` 末尾加一行（**这一步不能少**，
@@ -93,7 +93,7 @@ loader 只会挂载列在这个数组里的包）：
 `profiles/web`（`dsh web` 用的那一份）同理，把目录换成 `profiles/web` 即可 —— 两个 profile 各有一份
 依赖，想让两边都换皮肤就都装一次。
 
-升级：把 `#v0.3.2` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
+升级：把 `#v0.3.3` 换成新 tag 再 `pnpm add` 一次即可（或用 `pnpm update dsh-ink-landscape`）。
 只改 `lib/client.js` 这类运行时文件不必重启（宿主每次请求都读盘）；换 tag、改 `package.json` 才需要。
 
 ### 方式 B：克隆到本地再 link（改代码时用）
@@ -359,6 +359,11 @@ node tools/serve.mjs 54777
 * 令牌名与 `data-*` 钩子取自当前版本的外壳；DSH 改版后若某处漏色，用 `tools/probe-overlay.mjs` 一跑就能定位。
 
 ## 十二、更新日志
+
+**0.3.3** · 缓存
+
+* 修：宿主给 `/plugins/**` 的响应头是 `immutable`、etag 又只是文件名，换版后浏览器会继续用上一年的旧底图。资源 URL 现在带 `?v=<版本>`（`ART_VERSION`），换版即换 URL，缓存自然失效。
+* 其余与 0.3.2 一致：山体「石分三面」、天气驱动、运行时零改动。
 
 **0.3.2** · 石分三面
 
