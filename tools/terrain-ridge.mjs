@@ -175,10 +175,21 @@ async function fetchTile(z, x, y) {
 }
 
 /** 把 [lon, lon+span] × [lat, lat+span] 覆盖的瓦片拼成高程场（米）。 */
-async function loadElevation({ lat, lon, span, zoom }) {
+/**
+ * 加载高程场。
+ *
+ * 关键：纵向跨度用 `depth`（默认取 span 的两倍），而不是 span 本身。
+ *
+ * 早先纵向也用 span，于是「从南往北看」的方式变成：只加载一个 span×span
+ * 的方块，山脊恰好落在方块北边缘、也就是画面之外；取景纬度稍一变动，
+ * 山脊就整个跑掉（表现为 relief 从 1700m 暴跌到 400m）。
+ * 纵向留出余量之后，山脊才稳定落在带内，band 才有「向下取景」的余地。
+ */
+async function loadElevation({ lat, lon, span, zoom, depth }) {
+  const north = lat + (depth ?? span * 2)
   const x0 = Math.floor(lonToTile(lon, zoom))
   const x1 = Math.floor(lonToTile(lon + span, zoom))
-  const y0 = Math.floor(latToTile(lat + span, zoom))
+  const y0 = Math.floor(latToTile(north, zoom))
   const y1 = Math.floor(latToTile(lat, zoom))
   const cols = x1 - x0 + 1
   const rows = y1 - y0 + 1
@@ -220,11 +231,23 @@ const smooth = (values, radius) => {
 }
 
 /** 每列在 `band` 度带内取最高点 = 从南往北看的天际线。 */
+/**
+ * 每列在「指定纬度带」内取最高点 = 从南往北看的天际线。
+ *
+ * 关键：band 要从**南边缘**（视野所站的位置）往北取，而不是从北边缘往南取。
+ *
+ * 早先固定从 row 0（加载区域的北缘）开始扫 bandRows 行，等于每次都去看画面
+ * 之外更北的一段 —— 取景纬度再怎么调，山脊都不在画面里。
+ * 更糟的是当 band ≥ 加载深度时，bandRows 会超出 height，于是「扫全部行」，
+ * 每列都取到那一列的全局最高点，画出来就是一块平顶的馒头（台地化）。
+ * 南边缘才是「站在这里往北看」，包络必须从那里起算。
+ */
 function skyline({ field, width, height }, bandRows) {
   const line = new Float32Array(width)
+  const from = Math.max(0, height - bandRows) // 南边缘
   for (let x = 0; x < width; x += 1) {
     let peak = -Infinity
-    for (let y = 0; y < Math.min(height, bandRows); y += 1) {
+    for (let y = from; y < height; y += 1) {
       const v = field[y * width + x]
       if (v > peak) peak = v
     }
@@ -381,7 +404,15 @@ if (!preset && cmd !== 'help') {
 
 if (cmd === 'probe') {
   const layer = flag('layer', 'mid')
-  const cfg = preset.layers[layer]
+  const base = preset.layers[layer]
+  // 允许临时覆盖取景参数：找「横纵比合适」的窗口时要反复试，不该改文件。
+  const cfg = {
+    ...base,
+    span: num('span', base.span),
+    zoom: num('zoom', base.zoom),
+    lat: num('lat', base.lat),
+    lon: num('lon', base.lon),
+  }
   const dem = await loadElevation(cfg)
   let min = Infinity
   let max = -Infinity
@@ -389,6 +420,11 @@ if (cmd === 'probe') {
     if (v < min) min = v
     if (v > max) max = v
   }
+  // 横纵比：真实地形压进画幅前必须先知道它有多「扁」。
+  // 0.9° 经度在 36°N 约 81km，relief 1500m → 54:1，画出来必然是一条平线。
+  // 山水画看起来舒服的比例约 8–15:1，所以取景跨度要收到 0.15°–0.25°。
+  const km = cfg.span * 111.32 * Math.cos((cfg.lat * Math.PI) / 180)
+  const aspect = (km * 1000) / Math.max(1, max - min)
   console.log(
     JSON.stringify(
       {
@@ -400,6 +436,14 @@ if (cmd === 'probe') {
         tiles: dem.tiles,
         elevation: { min: Math.round(min), max: Math.round(max) },
         relief: Math.round(max - min),
+        spanKm: Math.round(km),
+        aspect: `${aspect.toFixed(0)}:1`,
+        aspectHint:
+          aspect > 20
+            ? '太扁：画出来会是一条平线，把 --span 收到 0.15–0.25'
+            : aspect < 6
+              ? '太陡：像尖刺，跨度过窄'
+              : '合适（山水画约 8–15:1）',
         verdict: max - min < 400 ? '起伏太平缓，换坐标或降 zoom' : '有山可取',
       },
       null,
@@ -411,13 +455,24 @@ if (cmd === 'probe') {
 
 /** 生成一层：山脊路径 + （可选）皴法笔触。 */
 async function buildLayer(name) {
-  const cfg = preset.layers[name]
-  if (!cfg) throw new Error(`preset ${presetName} 没有层 ${name}`)
+  const base = preset.layers[name]
+  if (!base) throw new Error(`preset ${presetName} 没有层 ${name}`)
+  // 取景参数允许命令行覆盖 —— 找峰体时要反复挪坐标，不该改文件。
+  const cfg = {
+    ...base,
+    span: num('span', base.span),
+    zoom: num('zoom', base.zoom),
+    lat: num('lat', base.lat),
+    lon: num('lon', base.lon),
+    band: num('band', base.band),
+    yTop: num('yTop', base.yTop),
+  }
   const canvasWidth = num('width', 1600)
   const yBase = num('yBase', 944)
   const dem = await loadElevation(cfg)
 
-  const bandRows = Math.max(4, Math.round((cfg.band / cfg.span) * dem.height))
+  // 加载深度是 span 的两倍，所以换算 band 时要按实际深度算，不能按 span。
+  const bandRows = Math.max(2, Math.round((cfg.band / (cfg.depth ?? cfg.span * 2)) * dem.height))
   const raw = skyline(dem, bandRows)
   /**
    * 平滑半径按画幅走，而不是固定 3。
